@@ -1,9 +1,16 @@
 # Görev Takibi
-| ID | Görev | Durum |
-|---|---|---|
-| PM-01 | Mimariyi kur | Devam ediyor |
-| MR-01 | Araştırma planı | Bekliyor |
-| MR-02 | Rakip ve kitle araştırması | Bekliyor |
-| YT-01 | Niş seçimi | Bekliyor |
-| AI-01 | Yapay zekâ rolleri | Bekliyor |
-| CP-01 | Pilot içerik | Bekliyor |
+
+| ID | Görev | Durum | Sorumlu |
+|---|---|---|---|
+| PM-01 | Proje klasör mimarisini kur ve doğrula | Tamamlandı | ChatGPT |
+| AI-01 | Dört AI rolünü ve sorumluluklarını tanımla | Tamamlandı | ChatGPT |
+| AI-02 | Ajanlar arası teslim protokolünü yaz | Tamamlandı | ChatGPT |
+| AI-03 | Google Drive klasör ve kaynak mimarisini yaz | Tamamlandı | ChatGPT |
+| SEC-01 | Güvenlik ve insan onayı kurallarını yaz | Tamamlandı | ChatGPT |
+| GEM-01 | Gemini bağlantısı ve salt okunur erişim testi | Kullanıcıda | Kullanıcı |
+| AI-04 | Diğer ajanların bağlantı/erişim yöntemlerini test et | Bekliyor | ChatGPT + Kullanıcı |
+| MR-01 | Pazar ve araştırma planını yürüt | Bekliyor | Perplexity + ChatGPT |
+| MR-02 | Rakip ve hedef kitle araştırması | Bekliyor | Perplexity |
+| YT-01 | Niş puanlama ve seçim | Bekliyor | ChatGPT + Kullanıcı |
+| CP-01 | İlk pilot içeriği üret | Bekliyor | Gemini + ChatGPT |
+| AN-01 | Yayın sonrası KPI raporu | Bekliyor | ChatGPT |
