@@ -14,3 +14,8 @@
 | YT-01 | Niş puanlama ve seçim | Bekliyor | ChatGPT + Kullanıcı |
 | CP-01 | İlk pilot içeriği üret | Bekliyor | Gemini + ChatGPT |
 | AN-01 | Yayın sonrası KPI raporu | Bekliyor | ChatGPT |
+
+| AIO-01 | Autonomous AI Office yerel MVP temelini oluştur | Kod hazır, yerel kurulum bekliyor | ChatGPT + Kullanıcı |
+| AIO-02 | Windows ortamını kurup demo görevini uçtan uca test et | Akşam yapılacak | Kullanıcı + ChatGPT |
+| AIO-03 | Gerçek model API adaptörleri, maliyet ve onay kuyruğu | Bekliyor | ChatGPT + Codex |
+| AIO-04 | Güvenli mobil/uzaktan erişim | Bekliyor | ChatGPT + Kullanıcı |
