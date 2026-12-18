@@ -13,3 +13,7 @@
 
 ## Temel karar
 GitHub proje kuralları, kararlar ve kodun; Google Drive ise büyük medya varlıkları ve ortak çalışma dosyalarının ana konumudur. Yayın, ödeme ve erişim değişiklikleri kullanıcı onayı gerektirir.
+
+## Autonomous AI Office
+- [Yerel çok ajanlı ofis MVP'si](AUTONOMOUS_AI_OFFICE/README.md)
+- İlk sürüm demo modunda çalışır; gerçek model API bağlantıları ve güvenli telefon erişimi sonraki aşamadadır.
