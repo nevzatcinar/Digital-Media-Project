@@ -6,3 +6,6 @@ __pycache__/
 data/*.db
 logs/*.log
 .streamlit/secrets.toml
+
+*.bak
+*.multiagent-backup
