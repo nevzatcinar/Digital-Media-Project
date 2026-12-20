@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     max_task_steps: int = 8
     max_daily_budget_usd: float = 2.0
     demo_mode: bool = True
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:3b"
+    ollama_timeout: float = 180.0
 
 @lru_cache
 def get_settings() -> Settings:

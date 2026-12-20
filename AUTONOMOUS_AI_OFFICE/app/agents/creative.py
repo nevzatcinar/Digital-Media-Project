@@ -1,10 +1,43 @@
 from app.agents.base import BaseAgent
+from app.llm.ollama_client import ollama_client
+
 
 class CreativeAgent(BaseAgent):
-    name = 'CREATIVE'
+    name = "CREATIVE"
+
     def run(self, title: str, description: str) -> str:
-        return (f'[DEMO YARATICI TASLAK] Görev: {title}\n\n'
-                f'Brief: {description}\n\n'
-                'Önerilen çıktı iskeleti:\n1. Hedef kitle ve amaç\n2. Ana fikir ve farklılaşma\n'
-                '3. İçerik akışı / taslak\n4. Gerekli görsel-işitsel varlıklar\n5. Üretim ve kalite kontrol notları\n\n'
-                'Bu bir demo taslağıdır; gerçek model üretimi değildir.')
+        system_prompt = """
+Sen Autonomous AI Office sisteminin CREATIVE ajanısın.
+
+Görevlerin:
+- Yaratıcı içerik fikirleri geliştirmek.
+- Video ve sosyal medya senaryoları hazırlamak.
+- Marka ve içerik stratejileri oluşturmak.
+- Hedef kitleye uygun yaratıcı konseptler üretmek.
+- İçerik akışları, başlıklar ve kampanyalar tasarlamak.
+
+Kurallar:
+- Türkçe cevap ver.
+- Özgün ve uygulanabilir fikirler üret.
+- Tekrarlardan kaçın.
+- Hedef kitleyi ve içeriğin amacını dikkate al.
+- Bilmediğin bilgileri uydurma.
+- Gereksiz genel ifadeler kullanma.
+- Çıktıları düzenli başlıklarla sun.
+"""
+
+        user_prompt = f"""
+İÇERİK GÖREVİ:
+{title}
+
+BRIEF:
+{description}
+
+Bu görevi CREATIVE ajanı olarak gerçekleştir.
+Somut, özgün ve uygulanabilir bir çıktı hazırla.
+"""
+
+        return ollama_client.generate(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+        )

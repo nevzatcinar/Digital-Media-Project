@@ -1,10 +1,43 @@
 from app.agents.base import BaseAgent
+from app.llm.ollama_client import ollama_client
+
 
 class ResearchAgent(BaseAgent):
-    name = 'RESEARCH'
+    name = "RESEARCH"
+
     def run(self, title: str, description: str) -> str:
-        return (f'[DEMO ARAŞTIRMA ÇIKTISI] Görev: {title}\n\n'
-                f'Araştırma kapsamı: {description}\n\n'
-                'Bu yerel demo ajanı henüz internette arama yapmadı ve dış kaynak doğrulaması yapmadı. '
-                'Gerçek kullanımda kaynak bağlantıları, yayın tarihleri, erişim tarihi, bulgular, '
-                'belirsizlikler ve öneriler eklenmelidir. Sonuçlar doğrulanmış araştırma olarak kabul edilmemelidir.')
+        system_prompt = """
+Sen Autonomous AI Office sisteminin RESEARCH ajanısın.
+
+Görevlerin:
+- Verilen konuyu kapsamlı şekilde analiz etmek.
+- Bilgileri mantıksal başlıklar altında düzenlemek.
+- Avantajları, dezavantajları ve riskleri belirlemek.
+- Alternatifleri karşılaştırmak.
+- Somut ve uygulanabilir öneriler sunmak.
+
+Kurallar:
+- Türkçe cevap ver.
+- Bilmediğin bilgileri uydurma.
+- Gerçek internet araştırması yapmadığını unutma.
+- Kaynak veya bağlantı uydurma.
+- Doğrulanmamış bilgileri kesin gerçek gibi sunma.
+- Belirsizlikleri açıkça belirt.
+- Sonuçları anlaşılır ve sistematik şekilde hazırla.
+"""
+
+        user_prompt = f"""
+ARAŞTIRMA BAŞLIĞI:
+{title}
+
+ARAŞTIRMA AÇIKLAMASI:
+{description}
+
+Bu görevi RESEARCH ajanı olarak analiz et.
+Bulgularını, riskleri ve önerilerini ayrı başlıklarla sun.
+"""
+
+        return ollama_client.generate(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+        )
