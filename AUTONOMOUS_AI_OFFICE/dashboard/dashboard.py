@@ -1,6 +1,7 @@
-import os
-import httpx
 import streamlit as st
+
+from app.config import settings
+from dashboard.api_client import SafeAPIClient
 
 st.set_page_config(
     page_title="Autonomous AI Office",
@@ -18,28 +19,24 @@ st.caption(
 # API BAĞLANTISI
 # --------------------------------------------------
 
-api_url = st.sidebar.text_input(
-    "API adresi",
-    os.getenv("OFFICE_API_URL", "http://127.0.0.1:8000")
-).rstrip("/")
-
 token = st.sidebar.text_input(
     "Owner token",
     type="password",
     help=".env dosyasındaki OWNER_TOKEN değeri"
 )
 
-headers = {"X-Owner-Token": token}
-
 if not token:
     st.info("Başlamak için sol menüye OWNER_TOKEN değerini gir.")
     st.stop()
 
 try:
-    health_response = httpx.get(
-        f"{api_url}/health",
-        timeout=3
+    api_client = SafeAPIClient(
+        api_url=settings.office_api_url,
+        allowed_origins=settings.office_api_allowed_origins,
+        owner_token=token,
     )
+    st.sidebar.caption(f"API hedefi: {api_client.origin_url}")
+    health_response = api_client.get_health()
     health_response.raise_for_status()
     health = health_response.json()
 
@@ -52,7 +49,7 @@ except Exception:
     st.sidebar.error("API bağlantısı kurulamadı.")
     st.error(
         "FastAPI sunucusunun çalıştığını kontrol et. "
-        "API adresi: http://127.0.0.1:8000"
+        "API hedefinin güvenli yapılandırıldığını kontrol et."
     )
     st.stop()
 
@@ -61,11 +58,7 @@ except Exception:
 # --------------------------------------------------
 
 try:
-    response = httpx.get(
-        f"{api_url}/api/tasks",
-        headers=headers,
-        timeout=10
-    )
+    response = api_client.list_tasks()
     response.raise_for_status()
     tasks = response.json()
 
@@ -164,15 +157,7 @@ with st.form("new_task"):
             st.warning("Lütfen görev başlığını ve açıklamasını doldur.")
         else:
             try:
-                result = httpx.post(
-                    f"{api_url}/api/tasks",
-                    headers=headers,
-                    json={
-                        "title": title,
-                        "description": description
-                    },
-                    timeout=10
-                )
+                result = api_client.create_task(title, description)
 
                 result.raise_for_status()
 
@@ -229,11 +214,7 @@ with right:
         )
 
         try:
-            detail_response = httpx.get(
-                f"{api_url}/api/tasks/{choices[selected]}",
-                headers=headers,
-                timeout=10
-            )
+            detail_response = api_client.get_task(choices[selected])
 
             detail_response.raise_for_status()
             detail = detail_response.json()
@@ -283,7 +264,7 @@ with right:
 st.divider()
 
 st.caption(
-    "Güvenlik: API yalnızca localhost üzerinde çalışır. "
-    "Uzaktan erişim sonraki aşamada güvenli kimlik doğrulama "
-    "ve tünel altyapısıyla kurulacaktır."
+    "Güvenlik: API hedefi yapılandırılmış origin allowlist ile sınırlıdır. "
+    "Uzak hedeflerde HTTPS ve doğrulanmış DNS adresine sabit TCP bağlantısı kullanılır; "
+    "yönlendirmeler izlenmez."
 )

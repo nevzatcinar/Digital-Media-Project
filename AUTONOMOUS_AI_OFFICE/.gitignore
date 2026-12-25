@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 data/*.db
+data/codex_bridge/
 logs/*.log
 .streamlit/secrets.toml
 

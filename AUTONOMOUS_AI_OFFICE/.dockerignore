@@ -1,0 +1,29 @@
+# Environment files and credentials
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+
+# Version control and local tooling
+.git
+.venv
+.pytest_cache
+__pycache__
+**/.venv
+**/.pytest_cache
+**/__pycache__
+
+# Local application state and logs
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/codex_bridge/
+logs
+.streamlit
+
+# Local Python artifacts and backups
+*.py[cod]
+*.bak
+*.multiagent-backup

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -7,7 +8,9 @@ class Settings(BaseSettings):
     app_env: str = 'development'
     database_path: str = 'data/office.db'
     log_level: str = 'INFO'
-    owner_token: str = 'change-this-local-owner-token'
+    owner_token: SecretStr = SecretStr('')
+    office_api_url: str = 'http://127.0.0.1:8000'
+    office_api_allowed_origins: str = 'http://127.0.0.1:8000'
     openai_api_key: str | None = None
     openai_base_url: str | None = None
     openai_model: str | None = None
