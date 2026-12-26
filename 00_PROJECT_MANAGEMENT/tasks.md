@@ -1,21 +1,46 @@
-# Görev Takibi
+# Görev Takibi — AUTONOMOUS AI OFFICE
 
-| ID | Görev | Durum | Sorumlu |
-|---|---|---|---|
-| PM-01 | Proje klasör mimarisini kur ve doğrula | Tamamlandı | ChatGPT |
-| AI-01 | Dört AI rolünü ve sorumluluklarını tanımla | Tamamlandı | ChatGPT |
-| AI-02 | Ajanlar arası teslim protokolünü yaz | Tamamlandı | ChatGPT |
-| AI-03 | Google Drive klasör ve kaynak mimarisini yaz | Tamamlandı | ChatGPT |
-| SEC-01 | Güvenlik ve insan onayı kurallarını yaz | Tamamlandı | ChatGPT |
-| GEM-01 | Gemini bağlantısı ve salt okunur erişim testi | Kullanıcıda | Kullanıcı |
-| AI-04 | Diğer ajanların bağlantı/erişim yöntemlerini test et | Bekliyor | ChatGPT + Kullanıcı |
-| MR-01 | Pazar ve araştırma planını yürüt | Bekliyor | Perplexity + ChatGPT |
-| MR-02 | Rakip ve hedef kitle araştırması | Bekliyor | Perplexity |
-| YT-01 | Niş puanlama ve seçim | Bekliyor | ChatGPT + Kullanıcı |
-| CP-01 | İlk pilot içeriği üret | Bekliyor | Gemini + ChatGPT |
-| AN-01 | Yayın sonrası KPI raporu | Bekliyor | ChatGPT |
+> **Durum:** Taslak (AI-05).
+> **Kurallar:**
+> - Standart durumlar: `BACKLOG`, `READY`, `IN_PROGRESS`, `REVIEW`, `APPROVED`, `ARCHIVED`, `BLOCKED`, `REJECTED`.
+> - **Durum ve test kanıtı doğruluğu:** Yalnızca gerçekten gerçekleşmiş işlemler tamamlandı (`APPROVED`) işaretlenir. Taslak hazırlanması dosya güncellemesi sayılmaz; `AIO-01`, `AIO-02` ve `AIO-2E` (Phase 2E) dahil hiçbir teknik göreve doğrulanmış gerçek test kanıtı olmadan `APPROVED` verilmez.
+> - **Tek sorumlu ve bağımsız denetçi:** Her görevde tek bir Ana Sorumlu bulunur; çıktıyı üreten sağlayıcı kendi işini onaylayamaz.
+> - **Eşzamanlı yazma yasağı:** `IN_PROGRESS` veya `REVIEW` durumundaki bir görevin `Kilitli Kapsam` yollarına aynı anda başka bir AI yazamaz.
+> - **Yetki yürürlük kuralı:** Kodlayıcının görev dalına commit oluşturma yetkisi AI-05 sonrası önerilen bir yetkidir; yalnızca AI-05 protokolü kullanıcı tarafından onaylanıp `main` dalına alındıktan sonra geçerli olur ve hiçbir koşulda otomatik olarak `main` merge/push yetkisi vermez.
+> - **Claude koşulu:** Claude'un ücretsiz erişimi ve kullanım limitleri `AI-04` ile doğrulanmadan aktif `PRIMARY_CODER` olduğu varsayılmaz; doğrulama öncesi ve limit dolumunda `SECONDARY_CODER` (Codex) kodlamayı yürütür.
+> - **Depo ve klasör sabiti:** Mevcut GitHub depo adı (`Digital-Media-Project`) ve fiziksel klasör düzeni şimdilik değiştirilmez.
 
-| AIO-01 | Autonomous AI Office yerel MVP temelini oluştur | Kod hazır, yerel kurulum bekliyor | ChatGPT + Kullanıcı |
-| AIO-02 | Windows ortamını kurup demo görevini uçtan uca test et | Akşam yapılacak | Kullanıcı + ChatGPT |
-| AIO-03 | Gerçek model API adaptörleri, maliyet ve onay kuyruğu | Bekliyor | ChatGPT + Codex |
-| AIO-04 | Güvenli mobil/uzaktan erişim | Bekliyor | ChatGPT + Kullanıcı |
+## A. Platform Yönetişimi, Güvenlik ve Çekirdek Altyapı (`AUTONOMOUS_AI_OFFICE`)
+
+| ID | Görev | Durum | Ana Sorumlu (Rol / Sağlayıcı) | Bağımsız Denetçi | Baz Commit / Dal / Kilitli Kapsam | Kabul Kriterleri / Notlar |
+|---|---|---|---|---|---|---|
+| PM-01 | İlk proje klasör mimarisini oluştur | APPROVED | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | — | İlk kurulum depoda mevcut |
+| AI-01 | İlk AI rollerini ve sorumluluklarını oluştur | APPROVED | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | — | İlk sürüm mevcut; revizyon `AI-05` kapsamındadır |
+| AI-02 | İlk ajanlar arası teslim protokolünü oluştur | APPROVED | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | — | İlk sürüm mevcut; revizyon `AI-05` kapsamındadır |
+| AI-03 | İlk Google Drive mimarisini oluştur | APPROVED | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | — | İlk sürüm mevcut; revizyon `AI-05` kapsamındadır |
+| SEC-01 | İlk güvenlik ve insan onayı kurallarını oluştur | APPROVED | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | — | İlk sürüm mevcut; revizyon `AI-05` kapsamındadır |
+| AI-05 | 10 yönetişim dosyasını `AUTONOMOUS AI OFFICE` ana vizyonuna göre revize et | IN_PROGRESS | `ARCHITECT_AUDITOR` (Gemini) | `ORCHESTRATOR` (ChatGPT) + Kullanıcı | Baz: `640fa69` / Planlanan dal: `task/ai-05-platform-governance` / Kapsam: `PROJECT_BLUEPRINT.md`, `00_PROJECT_MANAGEMENT/roadmap.md`, `00_PROJECT_MANAGEMENT/tasks.md`, `02_AI_TEAM/*` | Yalnızca son onay öncesi düzeltilmiş taslak hazırlandı; GitHub'da dal açılmadı ve dosya değiştirilmedi |
+| PM-02 | `project_charter.md`, `decisions.md` ve kök `README.md` dosyalarını yeni ana vizyonla hizala | BACKLOG | `ORCHESTRATOR` (ChatGPT) | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/pm-02-charter-decisions-readme` / Kapsam: `00_PROJECT_MANAGEMENT/project_charter.md`, `00_PROJECT_MANAGEMENT/decisions.md`, `README.md` | `AI-05` kapsamı dışında ayrı görevdir; mevcut depo adı ve fiziksel klasörler değiştirilmez; kullanıcı onayı gerekir |
+| AIO-01 | `AUTONOMOUS_AI_OFFICE` yerel MVP temelini oluştur ve doğrula | REVIEW | `SECONDARY_CODER` (Codex) | Kullanıcı | Baz: `640fa69` / Kapsam: `AUTONOMOUS_AI_OFFICE/*` | Çekirdek kod depoda mevcut (`_CODEX_OS_SANDBOX_VERIFIED = False`, OS sandbox kabul testi henüz yapılmamıştır); yerel ortamda doğrulanmış gerçek test kanıtı eklenmeden `APPROVED` yapılmaz |
+| AIO-02 | Windows ortamında kurulum ve uçtan uca demo testi | READY | Kullanıcı | `ARCHITECT_AUDITOR` (Gemini) | Yerel doğrulama (depo yazımı yok) | Gerçek çalıştırılan `pytest` ve uçtan uca demo çıktısı kaydedilmeden `APPROVED` yapılmaz |
+| AIO-2E | **Phase 2E Runtime Reliability** geliştirmesi ve testleri | BACKLOG | `SECONDARY_CODER` (Codex) *(veya `AI-04` doğrulanırsa `PRIMARY_CODER` Claude)* | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/aio-2e-runtime-reliability` / Kapsam: `AUTONOMOUS_AI_OFFICE/app/*`, `tests/*` | **Öncelikli:** `AIO-03` öncesi tamamlanır. Gerçek test kanıtı (çalışma zamanı dayanıklılık/hata-toparlanma `pytest` çıktısı) olmadan `APPROVED` yapılmaz |
+| OPS-DB-01 | `office.db` doğrulanabilir yedekleme ve izole geri yükleme operasyonel prosedürünü tanımla | BACKLOG | `ARCHITECT_AUDITOR` (Gemini) | `ORCHESTRATOR` (ChatGPT) + Kullanıcı | Planlanan doküman (mevcut yedekleme düzeni değiştirilmez/devre dışı bırakılmaz) | Henüz uygulanmamıştır. Uygulama komutları, `PRAGMA integrity_check`, `SHA-256` ve izole restore doğrulama çıktıları ayrı operasyonel prosedür olarak tanımlanır |
+| GEM-01 | Gemini salt-okunur `AUTONOMOUS_AI_OFFICE_WORKSPACE` erişim testi | READY | Kullanıcı | `ARCHITECT_AUDITOR` (Gemini) | `AUTONOMOUS_AI_OFFICE_WORKSPACE` (salt-okunur) | Aktif çalışma klasörü kurulumu ve salt-okunur doğrulama bekleniyor |
+| AI-04 | Claude ücretsiz erişim/limit doğrulaması ve çoklu sağlayıcı handoff testi | READY | `ORCHESTRATOR` (ChatGPT) | `ARCHITECT_AUDITOR` (Gemini) | Test kapsamı görev açılırken belirlenecek | Claude'un `PRIMARY_CODER` aktivasyonu bu doğrulamaya bağlıdır |
+| AIO-03 | **Provider Router**, maliyet/kota koruması ve onay kuyruğu | BLOCKED | `SECONDARY_CODER` (Codex) *(veya `AI-04` doğrulanırsa `PRIMARY_CODER` Claude)* | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/aio-03-provider-router` / Kapsam: `AUTONOMOUS_AI_OFFICE/app/llm/*`, `tests/*` | `AIO-2E` (Phase 2E) gerçek test kanıtıyla tamamlanmadan başlanamaz |
+| AIO-ART-01 | **Artifact Protokolü** (standart çıktı zarfı, depolama ve teslim) | BLOCKED | `SECONDARY_CODER` (Codex) *(veya `AI-04` doğrulanırsa `PRIMARY_CODER` Claude)* | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/aio-art-01-artifact-protocol` / Kapsam: `AUTONOMOUS_AI_OFFICE/app/artifacts/*`, `app/orchestrator.py`, `tests/*` | **Ön koşul:** `AIO-2E` (ve `AIO-03` kontrat hizalaması). **Kabul kriterleri:** (1) Versiyonlu artifact şeması ve metadata/checksum doğrulaması; (2) büyük çıktıların dosya referansıyla teslimi; (3) sır (API anahtarı/token/parola/kurtarma kodu) yazım engeli; (4) gerçek `pytest` çıktısı |
+| AIO-MEM-01 | **Kalıcı Hafıza Altyapısı** (`AIO-04`'ten ayrı; henüz uygulanmamıştır) | BLOCKED | `SECONDARY_CODER` (Codex) *(veya `AI-04` doğrulanırsa `PRIMARY_CODER` Claude)* | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/aio-mem-01-persistent-memory` / Kapsam: `AUTONOMOUS_AI_OFFICE/app/memory/*`, `app/database.py`, `tests/*` | **Ön koşul:** `AIO-ART-01` tamamlanmış olması. **Kabul kriterleri:** (1) Sektör bağımsız kayıt/okuma/güncelleme/silme API'si ve kaynak-zaman damgası izi; (2) Seviye 4 sırların hafızaya yazılmasının otomatik reddi; (3) belgelenmiş hukuki işleme şartı, kullanıcı yetkisi, amaç/minimizasyon, PII maskeleme ve erişim kontrolü; (4) `OPS-DB-01` ile tanımlanacak `office.db` yedekleme/geri yükleme prosedürüyle uyumluluk; (5) gerçek `pytest` çıktısı |
+| AIO-04 | **Güvenli Mobil / Uzaktan Erişim** (hafıza altyapısından ayrı) | BACKLOG | `SECONDARY_CODER` (Codex) *(veya `AI-04` doğrulanırsa `PRIMARY_CODER` Claude)* | `ARCHITECT_AUDITOR` (Gemini) | Planlanan dal: `task/aio-04-remote-access` / Kapsam: `AUTONOMOUS_AI_OFFICE/app/security/*`, `dashboard/*`, `tests/*` | **Yalnızca uzaktan erişim ve ağ/kimlik güvenliği kapsamındadır** (hafıza içermez). **Kabul kriterleri:** TLS/origin/token testlerinin geçmesi, yetkisiz erişim reddi, açık kullanıcı güvenlik onayı |
+| AIO-MOD-01 | Modüler departman ve uzman ajan kayıt mimarisi | BACKLOG | `ARCHITECT_AUDITOR` (Gemini) | `ORCHESTRATOR` (ChatGPT) | Planlanan spec (kod değişikliği ayrı görevle) | `AIO-2E`, `AIO-03`, `AIO-ART-01` ve `AIO-MEM-01` temelleri sonrası; mevcut çalışan mimariyi bozmadan |
+| PILOT-01 | İlk gerçek kullanım alanında uçtan uca platform pilotu | BACKLOG | `ORCHESTRATOR` (ChatGPT) | `ARCHITECT_AUDITOR` (Gemini) | Seçilecek pilot alanına göre | Kullanım alanı seçimi kullanıcı onayıyla yapılır |
+
+## B. Uygulama Alanı Modülü: Dijital Medya / YouTube (Opsiyonel Alt Uygulama Havuzu)
+> Bu görevler ana platformun ön koşulu değildir; dijital medya uygulama alanı pilot olarak seçildiğinde etkinleştirilir.
+
+| ID | Görev | Durum | Ana Sorumlu (Rol / Sağlayıcı) | Bağımsız Denetçi | Dal / Kilitli Kapsam | Notlar |
+|---|---|---|---|---|---|---|
+| MR-01 | Dijital medya pazar ve araştırma planını yürüt | BACKLOG | `ORCHESTRATOR` (ChatGPT) | `ARCHITECT_AUDITOR` (Gemini) | `01_MARKET_RESEARCH/*` | Perplexity opsiyonel araştırma sağlayıcısı olarak kullanılabilir |
+| MR-02 | Rakip ve hedef kitle araştırması | BACKLOG | `ARCHITECT_AUDITOR` (Gemini) | `ORCHESTRATOR` (ChatGPT) | `01_MARKET_RESEARCH/competitor_analysis.md`, `audience_research.md` | `MR-01` sonrası; Perplexity opsiyonel |
+| YT-01 | YouTube aday niş puanlama ve kanal seçimi | BACKLOG | `ORCHESTRATOR` (ChatGPT) | Kullanıcı | `03_YOUTUBE_STRATEGY/niche_evaluation.md` | İnsan onayı kapısı |
+| CP-01 | İlk pilot dijital medya içeriğini üret | BACKLOG | `ARCHITECT_AUDITOR` (Gemini) | `ORCHESTRATOR` (ChatGPT) | `04_CONTENT_PRODUCTION/*` | `YT-01` onayından sonra |
+| AN-01 | Yayın sonrası dijital medya KPI raporu | BACKLOG | `ORCHESTRATOR` (ChatGPT) | `ARCHITECT_AUDITOR` (Gemini) | `07_ANALYTICS/*` | `CP-01` yayını sonrası |
