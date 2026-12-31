@@ -13,6 +13,7 @@ from uuid import UUID
 
 import pytest
 
+
 from app import codex_bridge as bridge_module
 from app.codex_bridge import (
     BridgePaths,
@@ -33,6 +34,18 @@ from app.codex_bridge import (
     WorkspaceSnapshotError,
     _task_digest,
 )
+
+def _subprocess_env():
+    child_env = os.environ.copy()
+    project_root = str(Path(__file__).resolve().parents[1])
+    existing_pythonpath = child_env.get("PYTHONPATH")
+
+    child_env["PYTHONPATH"] = (
+        project_root + os.pathsep + existing_pythonpath
+        if existing_pythonpath
+        else project_root
+    )
+    return child_env
 
 
 def _task(task_id: int = 1, title: str = "Review a local module", description: str = "Inspect it safely.") -> BridgeTask:
@@ -214,6 +227,7 @@ def test_state_lock_is_released_by_windows_after_holder_process_crashes(tmp_path
         [sys.executable, "-c", script, str(tmp_path), str(task.task_id)],
         cwd=tmp_path,
         capture_output=True,
+        env=_subprocess_env(),
         timeout=10,
         check=False,
     )
@@ -238,6 +252,7 @@ def test_active_state_lock_is_not_removed_and_becomes_available_after_exit(tmp_p
     child = subprocess.Popen(
         [sys.executable, "-c", script, str(tmp_path), str(task.task_id)],
         cwd=tmp_path,
+        env=_subprocess_env(),
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
