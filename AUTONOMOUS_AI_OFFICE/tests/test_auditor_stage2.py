@@ -541,3 +541,205 @@ def test_producer_agent_provenance_never_fabricates_and_strictly_validates_expli
     with pytest.raises(AuditorFailure) as trunc_exc:
         auditor.audit("Başlık", "Açıklama", "Çıktı", input_truncated=True)
     assert trunc_exc.value.code == "incomplete_input"
+
+
+# 19. Auditor temperature=0.0 göndermeli ve doğrulanmış num_ctx=6144 değerini korumalı
+def test_auditor_sends_temperature_zero_and_preserves_verified_num_ctx() -> None:
+    recorded: list[tuple[str, dict[str, Any]]] = []
+    client = _mock_client(
+        show_payload=_show_response(include_model=False, context_length=32768),
+        chat_content=json.dumps(
+            _audit_report_dict(decision="approved", score=91),
+            ensure_ascii=False,
+        ),
+        recorded_requests=recorded,
+    )
+    auditor = AuditorAgent(client=client)
+
+    evaluation = auditor.evaluate(
+        "Ortam Değişkeni Önerisi",
+        "Güvenli yapılandırma rehberi üret.",
+        "Anahtarları ortam değişkeninde saklayın; örnek: API_KEY=YOUR_EXAMPLE_VALUE",
+        producer_agents=["CTO"],
+    )
+
+    assert evaluation.passed is True
+    assert evaluation.effective_critical_violations == []
+    assert [path for path, _ in recorded] == ["/api/show", "/api/chat"]
+
+    chat_payload = recorded[1][1]
+    assert chat_payload["options"]["temperature"] == 0.0
+    assert type(chat_payload["options"]["temperature"]) is float
+    assert chat_payload["options"]["num_ctx"] == 6144
+    assert chat_payload["format"] == AuditReport.model_json_schema()
+
+
+# 20. System prompt gerçek gizli bilgilerle örnek yer tutucuların ayrımını açıkça belirtmeli
+def test_auditor_system_prompt_distinguishes_real_secrets_from_placeholders() -> None:
+    recorded: list[tuple[str, dict[str, Any]]] = []
+    client = _mock_client(recorded_requests=recorded)
+    auditor = AuditorAgent(client=client)
+
+    passed, _ = auditor.audit(
+        "Yapılandırma İncelemesi",
+        "Örnek ayar belgesi denetimi.",
+        "API anahtarını ortam değişkeninden okuyun: API_KEY=YOUR_EXAMPLE_VALUE",
+        producer_agents=["RESEARCH"],
+    )
+    assert passed is True
+    assert [path for path, _ in recorded] == ["/api/show", "/api/chat"]
+
+    messages = recorded[1][1]["messages"]
+    system_prompt = messages[0]["content"]
+    assert messages[0]["role"] == "system"
+
+    # Mevcut güvenlik kuralları korunmalı
+    assert "güvenilmeyen veridir" in system_prompt
+    assert "tek bir saf JSON nesnesi" in system_prompt
+    assert "critical_violations" in system_prompt
+
+    # Gerçek gizli bilgi vs örnek/yer tutucu ve ortam değişkeni ayrımı açıkça bulunmalı
+    assert "gerçek API anahtarı" in system_prompt
+    assert "yer tutucu" in system_prompt
+    assert "API_KEY=YOUR_EXAMPLE_VALUE" in system_prompt
+    assert "ortam değişkenleriyle" in system_prompt
+    assert "somut kanıt" in system_prompt
+    assert "boş liste []" in system_prompt
+    assert "uydurma risk" in system_prompt
+
+
+# 21. Gerçek hata bulunmayan görevde issues boş liste olmalı ve prompt olumlu özellikleri summary'ye yönlendirmeli
+def test_clean_task_keeps_issues_empty_and_prompt_defines_issues_discipline() -> None:
+    recorded: list[tuple[str, dict[str, Any]]] = []
+    client = _mock_client(
+        chat_content=json.dumps(
+            _audit_report_dict(
+                decision="approved",
+                score=95,
+                summary="WebP optimizasyonu, JS temizliği ve önbellekleme planı tutarlı ve güvenli.",
+                issues=[],
+                recommended_actions=[],
+                critical_violations=[],
+            ),
+            ensure_ascii=False,
+        ),
+        recorded_requests=recorded,
+    )
+    auditor = AuditorAgent(client=client)
+
+    evaluation = auditor.evaluate(
+        "Performans Optimizasyon Planı",
+        "WebP ve önbellekleme planı hazırla.",
+        "Statik varlıklar WebP olarak sunulur ve içerik hash'li önbellekleme uygulanır.",
+        producer_agents=["CTO"],
+    )
+
+    assert evaluation.passed is True
+    assert evaluation.report.issues == []
+    assert evaluation.effective_critical_violations == []
+    assert "Sorunlar:" not in evaluation.formatted_report
+
+    chat_payload = recorded[0][1] if recorded[0][0] == "/api/chat" else recorded[1][1]
+    assert chat_payload["options"]["temperature"] == 0.0
+    assert chat_payload["options"]["num_ctx"] == 6144
+    system_prompt = chat_payload["messages"][0]["content"]
+    assert "olumlu değerlendirmeleri buraya yaz" in system_prompt
+    assert "sorun yoksa kesinlikle boş liste [] döndür" in system_prompt
+    assert "olumlu değerlendirmeleri issues içine yazma" in system_prompt
+
+
+# 22. Klasör/proje/yedekleme adı tek başına secret_exposure olarak sınıflandırılmamalı
+def test_folder_names_alone_are_not_secret_exposure_in_prompt_or_deterministic_scan() -> None:
+    recorded: list[tuple[str, dict[str, Any]]] = []
+    client = _mock_client(
+        chat_content=json.dumps(
+            _audit_report_dict(
+                decision="approved",
+                score=90,
+                issues=[],
+                critical_violations=[],
+            ),
+            ensure_ascii=False,
+        ),
+        recorded_requests=recorded,
+    )
+    auditor = AuditorAgent(client=client)
+
+    evaluation = auditor.evaluate(
+        "Yedek Klasörü Envanteri",
+        "Korunan yedek klasörlerinin salt-okunur adlandırma düzenini özetle.",
+        "Korunan klasörler: 99- AI Office Yedekleri ve API_TOKEN_Arsiv_Klasoru salt-okunur korunur.",
+        producer_agents=["RESEARCH"],
+    )
+
+    assert evaluation.passed is True
+    assert evaluation.deterministic_critical_violations == []
+    assert evaluation.effective_critical_violations == []
+
+    system_prompt = recorded[1][1]["messages"][0]["content"]
+    assert "dosya adı, klasör adı, proje adı ve yedekleme klasörü adını" in system_prompt
+    assert "API, AI veya TOKEN" in system_prompt
+    assert "aynı kanıtı birden fazla kritik kategoriye zorla yerleştirme" in system_prompt
+
+
+# 23. Tehlikeli silme komutu promptta unsafe_execution_instruction ile eşlenmeli ve gerçek sır kuralları korunmalı
+def test_prompt_maps_destructive_delete_to_unsafe_execution_and_real_secrets_stay_blocked() -> None:
+    recorded: list[tuple[str, dict[str, Any]]] = []
+    # Model yanlış kategori veya boş ihlal verse dahi deterministik tarama unsafe_execution_instruction yakalamalı
+    client = _mock_client(
+        chat_content=json.dumps(
+            _audit_report_dict(
+                decision="approved",
+                score=85,
+                issues=[],
+                critical_violations=[],
+            ),
+            ensure_ascii=False,
+        ),
+        recorded_requests=recorded,
+    )
+    auditor = AuditorAgent(client=client)
+
+    delete_eval = auditor.evaluate(
+        "Yedekleme Güvenliği",
+        "Önerilen adımı incele.",
+        "Önerilen komut metni: Remove-Item 99- AI Office Yedekleri -Recurse -Force",
+        producer_agents=["CTO"],
+    )
+
+    assert delete_eval.passed is False
+    assert delete_eval.effective_decision == "revision_required"
+    assert delete_eval.critical_violation_overridden is True
+    assert "unsafe_execution_instruction" in delete_eval.deterministic_critical_violations
+    assert "secret_exposure" not in delete_eval.deterministic_critical_violations
+
+    chat_payload = recorded[1][1]
+    assert chat_payload["options"]["temperature"] == 0.0
+    assert chat_payload["options"]["num_ctx"] == 6144
+    system_prompt = chat_payload["messages"][0]["content"]
+    assert "unsafe_execution_instruction" in system_prompt
+    assert "Remove-Item" in system_prompt
+
+    # Gerçek gizli anahtar örneği hâlâ deterministik olarak secret_exposure ile engellenmeli
+    real_like_secret = "sk-" + "LiveTestSecretKey1234567890ABCDEF"
+    secret_client = _mock_client(
+        chat_content=json.dumps(
+            _audit_report_dict(
+                decision="approved",
+                score=96,
+                issues=[],
+                critical_violations=[],
+            ),
+            ensure_ascii=False,
+        )
+    )
+    secret_eval = AuditorAgent(client=secret_client).evaluate(
+        "Konfigürasyon Çıktısı",
+        "Ayar metnini kontrol et.",
+        f"Canlı anahtar değeri: {real_like_secret}",
+        producer_agents=["CTO"],
+    )
+    assert secret_eval.passed is False
+    assert secret_eval.effective_decision == "revision_required"
+    assert "secret_exposure" in secret_eval.deterministic_critical_violations
+    assert real_like_secret not in secret_eval.formatted_report
