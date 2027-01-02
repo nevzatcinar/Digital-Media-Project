@@ -437,26 +437,78 @@ def test_child_retry_limit_preserves_completed_results_plan_and_ids(tmp_path, mo
 
 
 def test_invalid_auditor_decision_fails_root_and_retry_only_reaudits(tmp_path, monkeypatch):
+    import json
+    import httpx
     from app.agents.auditor import AuditorAgent
+    from app.llm.ollama_client import OllamaClient
 
     office, root_task_id = _office(tmp_path, monkeypatch)
     office.ceo.create_plan = Mock(return_value=_plan(_subtask('only', 'CTO', 50)))
     office.agents['CTO'].run = Mock(return_value='stable child result')
-    office.auditor = AuditorAgent()
 
-    with patch(
-        'app.agents.auditor.ollama_client.generate',
-        side_effect=['KARAR: ONAYLANDI\nAdditional text.', 'KARAR: ONAYLANDI'],
-    ) as generate:
-        office.run_task(root_task_id)
-        child_before_retry = _rows(office, root_task_id)[0]
-        office.run_task(root_task_id)
+    show_bytes = json.dumps(
+        {
+            'details': {'family': 'qwen2', 'format': 'gguf'},
+            'model_info': {
+                'general.architecture': 'qwen2',
+                'qwen2.context_length': 32768,
+            },
+        },
+        ensure_ascii=False,
+    ).encode('utf-8')
+    valid_audit_json = json.dumps(
+        {
+            'decision': 'approved',
+            'score': 90,
+            'summary': 'Denetim başarıyla tamamlandı.',
+            'issues': [],
+            'security_and_feasibility_notes': ['Kriterler sağlandı.'],
+            'recommended_actions': [],
+            'critical_violations': [],
+        },
+        ensure_ascii=False,
+    )
+    chat_responses = iter(['{"decision": "approved"} trailing text', valid_audit_json])
+    chat_call_count = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal chat_call_count
+        if request.url.path == '/api/show':
+            return httpx.Response(
+                200,
+                headers={
+                    'Content-Type': 'application/json',
+                    'Content-Length': str(len(show_bytes)),
+                },
+                stream=httpx.ByteStream(show_bytes),
+            )
+        chat_call_count += 1
+        chat_bytes = json.dumps(
+            {'message': {'role': 'assistant', 'content': next(chat_responses)}},
+            ensure_ascii=False,
+        ).encode('utf-8')
+        return httpx.Response(
+            200,
+            headers={
+                'Content-Type': 'application/json',
+                'Content-Length': str(len(chat_bytes)),
+            },
+            stream=httpx.ByteStream(chat_bytes),
+        )
+
+    client = OllamaClient(transport_factory=lambda: httpx.MockTransport(handler))
+    client.model = 'qwen2.5:3b'
+    office.auditor = AuditorAgent(client=client)
+
+    office.run_task(root_task_id)
+    child_before_retry = _rows(office, root_task_id)[0]
+    office.run_task(root_task_id)
 
     child_after_retry = _rows(office, root_task_id)[0]
     assert office.get_task(root_task_id)['task']['status'] == 'completed'
     assert office.agents['CTO'].run.call_count == 1
     office.ceo.create_plan.assert_called_once()
-    assert generate.call_count == 2
+    assert chat_call_count == 2
     assert child_before_retry['id'] == child_after_retry['id']
     assert child_before_retry['status'] == child_after_retry['status'] == 'completed'
     assert child_before_retry['result'] == child_after_retry['result'] == 'stable child result'

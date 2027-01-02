@@ -1,0 +1,51 @@
+name: AUTONOMOUS AI OFFICE CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "AUTONOMOUS_AI_OFFICE/**"
+      - ".github/workflows/ci.yml"
+  push:
+    branches:
+      - main
+      - feature/auditor-stage1-3
+    paths:
+      - "AUTONOMOUS_AI_OFFICE/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-ai-office-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python 3.11 / pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: AUTONOMOUS_AI_OFFICE
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: AUTONOMOUS_AI_OFFICE/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run test suite
+        run: python -m pytest -q

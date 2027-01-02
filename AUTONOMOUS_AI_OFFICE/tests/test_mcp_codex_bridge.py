@@ -29,6 +29,19 @@ from app.codex_bridge import (
 from app.config import settings
 
 
+def _subprocess_env():
+    child_env = os.environ.copy()
+    project_root = str(Path(__file__).resolve().parents[1])
+    existing_pythonpath = child_env.get("PYTHONPATH")
+
+    child_env["PYTHONPATH"] = (
+        project_root + os.pathsep + existing_pythonpath
+        if existing_pythonpath
+        else project_root
+    )
+    return child_env
+
+
 TEST_TOKEN = "mcp-bridge-test-token-" + "x" * 32
 TEST_TASK_ID = str(UUID(int=94821))
 MCP_URL = "http://127.0.0.1:8001"
@@ -317,6 +330,7 @@ def test_recovery_does_not_touch_task_with_active_execution_lease(monkeypatch, t
     worker = subprocess.Popen(
         [sys.executable, "-c", lease_script, str(queue.paths.project_root), TEST_TASK_ID],
         cwd=tmp_path,
+        env=_subprocess_env(),
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
